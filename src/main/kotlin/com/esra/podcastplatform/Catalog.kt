@@ -96,7 +96,7 @@ class Listeners(repository: ListenerRepository, private val encoder: PasswordEnc
         validate(normalized.length <= 255 && normalized.matches(Regex("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")), "Invalid email")
         validate(input.name.isNotBlank() && input.name.length <= 255, "Invalid name")
         validate(input.password.length >= 8 && input.password.toByteArray().size <= 72, "Invalid password length")
-        val hash = encoder.encode(input.password)
+        val hash = requireNotNull(encoder.encode(input.password))
         return (current ?: Listener(normalized, input.name.trim(), hash)).apply {
             email = normalized
             name = input.name.trim()
