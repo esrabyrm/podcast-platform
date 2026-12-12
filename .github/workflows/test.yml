@@ -5,10 +5,38 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local_ci_password
+          POSTGRES_DB: podcast_platform
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - run: bash gradlew --no-daemon test
+      - run: bash gradlew --no-daemon test bootJar
+      - name: Run Postman collection against PostgreSQL
+        env:
+          PODCAST_DB_PASSWORD: local_ci_password
+          PODCAST_DEMO_PASSWORD: demo_ci_password
+          SPRING_PROFILES_ACTIVE: demo
+        run: |
+          java -jar build/libs/*.jar > app.log 2>&1 &
+          APP_PID=$!
+          trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://localhost:8080/api/csrf >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          if ! curl -fsS http://localhost:8080/api/csrf >/dev/null; then cat app.log; exit 1; fi
+          npx --yes newman@6 run Podcast_Platform.postman_collection.json --env-var demoPassword=demo_ci_password
