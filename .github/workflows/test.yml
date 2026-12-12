@@ -31,10 +31,12 @@ jobs:
           PODCAST_DEMO_PASSWORD: demo_ci_password
           SPRING_PROFILES_ACTIVE: demo
         run: |
-          java -jar build/libs/*.jar > app.log 2>&1 &
+          APP_JAR=$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-plain.jar' -print -quit)
+          java -jar "$APP_JAR" > app.log 2>&1 &
           APP_PID=$!
           trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
           for i in {1..30}; do
+            if ! kill -0 "$APP_PID" 2>/dev/null; then cat app.log; exit 1; fi
             if curl -fsS http://localhost:8080/api/csrf >/dev/null 2>&1; then break; fi
             sleep 2
           done
