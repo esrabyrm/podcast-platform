@@ -67,9 +67,9 @@ class PodcastPlatformApplicationTests {
                 DelegatingFilterProxy("springSecurityFilterChain", context)
             ).build()
         if (listeners.findByEmail("admin@example.test") == null)
-            listeners.save(Listener("admin@example.test", "Test administrator", encoder.encode("test-password"), true))
+            listeners.save(Listener("admin@example.test", "Test administrator", requireNotNull(encoder.encode("test-password")), true))
         if (listeners.findByEmail("listener@example.test") == null)
-            listeners.save(Listener("listener@example.test", "Test listener", encoder.encode("test-password")))
+            listeners.save(Listener("listener@example.test", "Test listener", requireNotNull(encoder.encode("test-password"))))
     }
 
     @Test
