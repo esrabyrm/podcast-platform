@@ -1,4 +1,4 @@
-package com.esra.podcastplatform
+package com.esra.podcastcoursework
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
